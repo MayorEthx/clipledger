@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipLedger — never lose a payout to a missed rule</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a30;--panel2:#18213c;--text:#f4f6ff;--muted:#aab4d6;--line:#263154;--accent:#ffb020;--accent2:#36d399;--danger:#ff6b7a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-system,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#2a3766 0,transparent 60%),var(--bg);color:var(--text)}
+a{color:inherit}button,input,select{font:inherit}.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:26px}.brand{display:flex;gap:14px;align-items:center}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ff7a18);display:grid;place-items:center;color:#191100;font-weight:900;font-size:24px}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.02;margin:0 0 10px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:720px;font-size:17px;line-height:1.55;margin:0}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(19,26,48,.75);padding:9px 12px;border-radius:999px;color:var(--muted);white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.stat label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}.stat strong{font-size:30px;letter-spacing:-.03em}.stat small{display:block;color:var(--muted);margin-top:6px}
+.layout{display:grid;grid-template-columns:1.65fr .9fr;gap:16px;align-items:start}h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}.hint{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.campaign{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:rgba(11,16,32,.45)}.campaign-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.campaign h3{margin:0 0 5px;font-size:18px}.meta{color:var(--muted);font-size:14px;line-height:1.5}
+.badge{font-size:12px;font-weight:800;padding:6px 9px;border-radius:999px;background:#24305a;color:#dbe4ff;white-space:nowrap}.badge.warn{background:#4a2b12;color:#ffd08a}.badge.bad{background:#4a1720;color:#ffb3bc}.badge.good{background:#123a2d;color:#8ff0c8}
+.progress{height:9px;background:#222c4f;border-radius:999px;overflow:hidden;margin:14px 0 8px}.bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.money{font-weight:900;color:var(--accent2)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.check{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);padding:10px;border-radius:12px;color:var(--muted);font-size:14px}.check input{accent-color:var(--accent2);width:17px;height:17px}
+form{display:grid;gap:11px}label{font-size:13px;color:var(--muted);display:grid;gap:6px}input,select{width:100%;border:1px solid var(--line);background:#0d1430;color:var(--text);border-radius:12px;padding:11px 12px;outline:none}input:focus,select:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:13px;padding:12px 16px;font-weight:900;cursor:pointer;background:var(--accent);color:#1c1200}.btn.secondary{background:#24305a;color:var(--text)}.btn:hover{filter:brightness(1.06)}
+.notice{border-left:4px solid var(--accent);background:rgba(255,176,32,.09);padding:13px 14px;border-radius:12px;color:#ffe2a8;line-height:1.5;margin-top:14px}
+footer{color:var(--muted);margin-top:26px;line-height:1.6;font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}header{flex-direction:column}}
+@media(max-width:560px){.grid,.checks,.two{grid-template-columns:1fr}.wrap{padding:20px 14px 42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="brand"><div class="logo">C</div><div><strong>ClipLedger</strong><div style="color:var(--muted)">Campaign operations for clippers</div></div></div>
+    <h1 style="margin-top:26px">Never lose a payout<br>to a missed rule.</h1>
+    <p class="sub">Track every clipping campaign's deadline, minimum views, cap, tags, bio link, submission window and analytics requirement in one place — then see what each post should earn.</p>
+  </div>
+  <div class="pill"><span class="dot"></span> Amplify Basic · $0/month</div>
+</header>
+
+<section class="grid" aria-label="Summary">
+  <div class="card stat"><label>Active campaigns</label><strong id="statCampaigns">0</strong><small>Across all platforms</small></div>
+  <div class="card stat"><label>Tracked views</label><strong id="statViews">0</strong><small>Logged posts only</small></div>
+  <div class="card stat"><label>Estimated payout</label><strong id="statPayout">$0</strong><small>After minimums and caps</small></div>
+  <div class="card stat"><label>Rules at risk</label><strong id="statRisk">0</strong><small>Unchecked compliance items</small></div>
+</section>
+
+<div class="layout">
+<main class="card">
+  <h2>Your campaigns</h2>
+  <p class="hint">Demo data is fictional. Add your own campaign, tick the rules you have completed, and update views as posts grow.</p>
+  <div id="campaigns"></div>
+</main>
+
+<aside class="card">
+  <h2>Add a campaign</h2>
+  <p class="hint">Capture the rules before you post, not after a rejection.</p>
+  <form id="addForm">
+    <label>Campaign name<input name="name" required placeholder="e.g. Music edits campaign"></label>
+    <div class="two">
+      <label>Platform<select name="platform"><option>X</option><option>TikTok</option><option>Instagram</option><option>YouTube Shorts</option></select></label>
+      <label>Deadline<input name="deadline" type="date" required></label>
+    </div>
+    <div class="two">
+      <label>Rate per 1,000 views ($)<input name="rate" type="number" min="0" step="0.01" value="1.50" required></label>
+      <label>Minimum views<input name="minimum" type="number" min="0" step="1" value="1000" required></label>
+    </div>
+    <div class="two">
+      <label>Cap per clip ($)<input name="cap" type="number" min="0" step="1" value="100" required></label>
+      <label>Current views<input name="views" type="number" min="0" step="1" value="0" required></label>
+    </div>
+    <label>Submission window<select name="window"><option>Within 30 minutes</option><option>Within 1 hour</option><option>Same day</option><option>No stated window</option></select></label>
+    <label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:9px"><input name="analytics" type="checkbox" style="width:17px;height:17px"> Analytics video required</label>
+    <button class="btn" type="submit">Add campaign</button>
+    <button class="btn secondary" type="button" id="resetBtn">Reset demo data</button>
+  </form>
+  <div class="notice"><strong>Why this matters:</strong> one missed bio link, tag or 30-minute submission window can turn a viral clip into $0. ClipLedger makes those traps visible before posting.</div>
+</aside>
+</div>
+
+<footer>Prototype for AWS Amplify Your Ideas · Commercial Potential · Built to run on the Amplify Basic free plan. Final version will add sign-in, saved campaigns and deadline reminders.</footer>
+</div>
+
+<script>
+const KEY='clipledger-prototype-v1';
+const seed=[
+ {id:1,name:'Streamer moments campaign',platform:'X',deadline:'2026-12-31',rate:1.5,minimum:500,cap:475,views:18400,window:'Same day',analytics:false,checks:[true,true,false,true]},
+ {id:2,name:'Music edits campaign',platform:'Instagram',deadline:'2027-01-08',rate:3,minimum:1000,cap:100,views:805,window:'Within 30 minutes',analytics:false,checks:[true,false,true,false]},
+ {id:3,name:'Barber product clips',platform:'TikTok',deadline:'2027-01-15',rate:2,minimum:1000,cap:600,views:0,window:'Within 30 minutes',analytics:true,checks:[false,false,false,false]}
+];
+const labels=['Bio link set','Required tag added','Paid partnership checked','Submission ready'];
+let campaigns=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(campaigns))}
+function payout(c){return c.views<c.minimum?0:Math.min(c.cap,(c.views/1000)*c.rate)}
+function money(n){return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function daysLeft(date){const today=new Date();today.setHours(0,0,0,0);const end=new Date(date+'T00:00:00');return Math.ceil((end-today)/86400000)}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function render(){
+ const totalViews=campaigns.reduce((a,c)=>a+Number(c.views||0),0);
+ const totalPay=campaigns.reduce((a,c)=>a+payout(c),0);
+ const risk=campaigns.reduce((a,c)=>a+c.checks.filter(x=>!x).length+(c.analytics?1:0),0);
+ statCampaigns.textContent=campaigns.length;
+ statViews.textContent=totalViews.toLocaleString();
+ statPayout.textContent=money(totalPay);
+ statRisk.textContent=risk;
+ campaignsEl.innerHTML=campaigns.map(c=>{
+  const pct=c.minimum?Math.min(100,(c.views/c.minimum)*100):100;
+  const d=daysLeft(c.deadline);
+  const badge=d<0?['bad','Deadline passed']:d<=7?['warn',d+' days left']:['good',d+' days left'];
+  return `<article class="campaign">
+   <div class="campaign-top"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.platform)} · $${Number(c.rate).toFixed(2)}/1K · min ${Number(c.minimum).toLocaleString()} views · cap $${Number(c.cap).toLocaleString()}<br>Submit: ${esc(c.window)}${c.analytics?' · <strong style="color:#ffb3bc">analytics video required</strong>':''}</div></div><span class="badge ${badge[0]}">${badge[1]}</span></div>
+   <div class="progress"><div class="bar" style="width:${pct}%"></div></div>
+   <div class="row"><span>${Number(c.views).toLocaleString()} views ${c.views<c.minimum?`· ${(c.minimum-c.views).toLocaleString()} to minimum`:'· minimum reached'}</span><span class="money">${money(payout(c))} estimated</span></div>
+   <div class="checks">${labels.map((label,i)=>`<label class="check"><input type="checkbox" data-id="${c.id}" data-check="${i}" ${c.checks[i]?'checked':''}> ${label}</label>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><label style="display:flex;align-items:center;gap:8px">Update views <input type="number" min="0" value="${c.views}" data-views="${c.id}" style="width:130px"></label><button class="btn secondary" data-delete="${c.id}">Remove</button></div>
+  </article>`}).join('')||'<p class="hint">No campaigns yet. Add your first one.</p>';
+ document.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',e=>{const c=campaigns.find(x=>x.id==e.target.dataset.id);c.checks[e.target.dataset.check]=e.target.checked;save();render()}));
+ document.querySelectorAll('[data-views]').forEach(el=>el.addEventListener('change',e=>{const c=campaigns.find(x=>x.id==e.target.dataset.views);c.views=Math.max(0,Number(e.target.value||0));save();render()}));
+ document.querySelectorAll('[data-delete]').forEach(el=>el.addEventListener('click',e=>{campaigns=campaigns.filter(x=>x.id!=e.target.dataset.delete);save();render()}));
+}
+const campaignsEl=document.getElementById('campaigns');
+const statCampaigns=document.getElementById('statCampaigns'),statViews=document.getElementById('statViews'),statPayout=document.getElementById('statPayout'),statRisk=document.getElementById('statRisk');
+document.getElementById('addForm').addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ campaigns.unshift({id:Date.now(),name:f.get('name'),platform:f.get('platform'),deadline:f.get('deadline'),rate:Number(f.get('rate')),minimum:Number(f.get('minimum')),cap:Number(f.get('cap')),views:Number(f.get('views')),window:f.get('window'),analytics:f.get('analytics')==='on',checks:[false,false,false,false]});
+ save();render();e.target.reset();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{campaigns=structuredClone(seed);save();render()});
+render();
+</script>
+</body>
+</html>
